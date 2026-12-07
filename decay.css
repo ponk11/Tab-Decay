@@ -1,0 +1,45 @@
+html.tab-decay-stage-2 body {
+  filter: sepia(0.3) contrast(0.96) !important;
+}
+
+html.tab-decay-stage-3 body {
+  filter: sepia(0.52) contrast(0.9) !important;
+}
+
+html.tab-decay-stage-2::after,
+html.tab-decay-stage-3::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+}
+
+html.tab-decay-stage-2::after {
+  background: radial-gradient(ellipse at center, transparent 62%, rgb(91 62 25 / 10%) 100%);
+}
+
+html.tab-decay-stage-3::after {
+  background:
+    radial-gradient(circle at 13% 22%, rgb(79 61 34 / 20%) 0 1px, transparent 2px),
+    radial-gradient(circle at 71% 67%, rgb(79 61 34 / 18%) 0 1px, transparent 2px),
+    radial-gradient(circle at 83% 18%, rgb(79 61 34 / 16%) 0 1px, transparent 2px),
+    radial-gradient(ellipse at center, transparent 48%, rgb(74 46 20 / 24%) 100%);
+  background-size: 173px 197px, 211px 227px, 251px 239px, 100% 100%;
+  animation: tab-decay-dust 18s linear infinite;
+}
+
+@keyframes tab-decay-dust {
+  from {
+    background-position: 0 0, 0 0, 0 0, center;
+  }
+  to {
+    background-position: 21px -197px, -28px -227px, 16px -239px, center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.tab-decay-stage-3::after {
+    animation: none;
+  }
+}

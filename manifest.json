@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Tab Decay",
+  "version": "1.0.0",
+  "description": "Let unused tabs age gently, then compost them into a searchable archive.",
+  "permissions": ["alarms", "storage", "tabs"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Tab Decay",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "css": ["decay.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

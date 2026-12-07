@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tab Decay — Standalone</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    :root {
+      color-scheme: light;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #29372f;
+      background: #f7f6f0;
+    }
+
+    body { margin: 0; min-width: 320px; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+
+    .app { width: min(760px, 100%); margin: 0 auto; padding: 28px 22px 24px; }
+    .topbar, .summary, .tabs-nav, .section-heading, .item-topline, .item-actions {
+      display: flex;
+      align-items: center;
+    }
+
+    .topbar, .section-heading, .item-topline { justify-content: space-between; }
+    .icon-button {
+      width: 38px;
+      height: 38px;
+      border: 1px solid #dfe3d8;
+      border-radius: 50%;
+      color: #53654f;
+      background: #fff;
+      font-size: 15px;
+    }
+    .icon-button.paused { color: #fff; border-color: #547252; background: #547252; }
+    .eyebrow {
+      margin: 0 0 5px;
+      color: #7d8b72;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+    }
+    h1, h2, p { margin-top: 0; }
+    h1 {
+      margin-bottom: 0;
+      color: #314b38;
+      font: 500 30px Georgia, serif;
+      letter-spacing: -.5px;
+    }
+    h1 span { color: #c4934e; font-size: 20px; }
+    h2 { margin: 0 0 4px; color: #3a4b3c; font: 500 20px Georgia, serif; }
+    .subtitle { margin: 5px 0 0; color: #858c80; font-size: 13px; }
+
+    .summary {
+      justify-content: flex-start;
+      gap: 30px;
+      margin: 22px 0 18px;
+      padding: 13px 16px;
+      border: 1px solid #e8e8de;
+      border-radius: 10px;
+      background: #fffefa;
+    }
+    .summary div { display: flex; align-items: baseline; gap: 7px; }
+    .summary strong { color: #415b43; font: 18px Georgia, serif; }
+    .summary span { color: #899084; font-size: 12px; }
+
+    .tabs-nav { gap: 20px; border-bottom: 1px solid #e4e6dc; }
+    .nav-button {
+      position: relative;
+      padding: 0 0 11px;
+      border: 0;
+      color: #81887c;
+      background: transparent;
+      font-size: 13px;
+    }
+    .nav-button.active { color: #39573d; font-weight: 650; }
+    .nav-button.active::after {
+      position: absolute;
+      right: 0;
+      bottom: -1px;
+      left: 0;
+      height: 2px;
+      background: #68805d;
+      content: "";
+    }
+    .nav-button span { margin-left: 4px; color: #9da496; font-size: 11px; }
+    .view { padding-top: 20px; }
+    .section-heading { align-items: flex-start; margin-bottom: 14px; }
+
+    .add-form {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+      gap: 9px;
+      margin: 16px 0 18px;
+    }
+    input {
+      min-width: 0;
+      padding: 10px 11px;
+      border: 1px solid #e2e5db;
+      border-radius: 7px;
+      color: #3e4c40;
+      background: #fffefa;
+      font-size: 13px;
+    }
+    button.primary, .water-button, .text-button, .small-button {
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    button.primary {
+      padding: 9px 13px;
+      border: 1px solid #547252;
+      color: white;
+      background: #547252;
+    }
+    .water-button, .text-button {
+      padding: 8px 11px;
+      border: 1px solid #dce5d6;
+      color: #4c6a4b;
+      background: #f4f8ef;
+    }
+    .text-button { border-color: transparent; background: transparent; }
+    .item-list { display: grid; gap: 9px; }
+    .tab-item {
+      min-width: 0;
+      padding: 12px 13px 10px;
+      border: 1px solid #e7e8df;
+      border-radius: 9px;
+      background: #fffefa;
+    }
+    .tab-item.stage-2 { border-color: #e7d8b9; }
+    .tab-item.stage-3 { border-color: #d7b99b; }
+    .item-topline { justify-content: flex-start; gap: 9px; }
+    .item-title {
+      overflow: hidden;
+      color: #37473a;
+      font-size: 13px;
+      font-weight: 600;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .item-age { flex: 0 0 auto; margin-left: auto; color: #8a8e81; font-size: 11px; }
+    .item-url {
+      display: block;
+      overflow: hidden;
+      margin: 6px 0 9px 24px;
+      color: #899083;
+      font-size: 11px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .progress-track {
+      height: 4px;
+      overflow: hidden;
+      margin-left: 24px;
+      border-radius: 5px;
+      background: #eceee6;
+    }
+    .progress-fill { height: 100%; border-radius: inherit; background: #88a177; }
+    .progress-fill.stage-2 { background: #caa05a; }
+    .progress-fill.stage-3 { background: #a87343; }
+    .item-actions { justify-content: flex-end; gap: 7px; margin-top: 9px; }
+    .small-button {
+      padding: 5px 8px;
+      border: 1px solid #e4e7de;
+      color: #66745f;
+      background: transparent;
+    }
+    .small-button.danger { color: #9b7163; }
+    .search-wrap { display: flex; margin: 2px 0 13px; }
+    .search-wrap input { width: 100%; }
+    .empty-state {
+      padding: 28px 12px;
+      color: #90968b;
+      font: 15px Georgia, serif;
+      text-align: center;
+    }
+    .status-message { min-height: 18px; margin: 10px 0 3px; color: #9b604a; font-size: 12px; }
+    .notice {
+      margin-top: 18px;
+      padding: 11px 13px;
+      border: 1px solid #e8e8de;
+      border-radius: 8px;
+      color: #747d70;
+      background: #fffefa;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    footer { margin-top: 12px; color: #9b9d92; font-size: 11px; text-align: center; }
+    [hidden] { display: none !important; }
+
+    @media (max-width: 560px) {
+      .app { padding: 21px 14px; }
+      .add-form { grid-template-columns: 1fr; }
+      .section-heading { gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">YOUR LITTLE INTERNET GARDEN</p>
+        <h1>Tab Decay <span aria-hidden="true">✳</span></h1>
+        <p class="subtitle">A standalone link garden</p>
+      </div>
+      <button id="pause-button" class="icon-button" type="button" aria-label="Pause decay" title="Pause decay">Ⅱ</button>
+    </header>
+
+    <section class="summary" aria-label="Link overview">
+      <div><strong id="open-count">0</strong><span>growing links</span></div>
+      <div><strong id="compost-count">0</strong><span>composted</span></div>
+    </section>
+
+    <nav class="tabs-nav" aria-label="Views">
+      <button class="nav-button active" data-view="open" type="button">Growing <span id="nav-open-count">0</span></button>
+      <button class="nav-button" data-view="compost" type="button">Compost Bin <span id="nav-compost-count">0</span></button>
+    </nav>
+
+    <section id="open-view" class="view">
+      <div class="section-heading">
+        <div>
+          <h2>Links you’re keeping</h2>
+          <p class="subtitle">Add a URL to start its quiet-time timer.</p>
+        </div>
+        <button id="water-all" class="water-button" type="button">↟ Water all</button>
+      </div>
+      <form id="add-form" class="add-form">
+        <input id="url-input" type="url" placeholder="https://example.com" aria-label="Link URL" required>
+        <input id="title-input" type="text" placeholder="Title (optional)" aria-label="Link title" maxlength="200">
+        <button class="primary" type="submit">Add link</button>
+      </form>
+      <div id="link-list" class="item-list" aria-live="polite"></div>
+    </section>
+
+    <section id="compost-view" class="view" hidden>
+      <div class="section-heading">
+        <div>
+          <h2>Compost Bin</h2>
+          <p class="subtitle">Old links are saved here, not deleted.</p>
+        </div>
+        <button id="export-button" class="text-button" type="button">Export .md</button>
+      </div>
+      <label class="search-wrap">
+        <input id="search-input" type="search" placeholder="Search title or URL" autocomplete="off" aria-label="Search compost">
+      </label>
+      <div id="compost-list" class="item-list" aria-live="polite"></div>
+    </section>
+
+    <p id="status-message" class="status-message" role="status" aria-live="polite"></p>
+    <aside class="notice">
+      Standalone mode can’t read, track, or close Chrome tabs. Add links here manually.
+      Your list is saved in this browser’s local storage; links are composted after 7 quiet days.
+    </aside>
+    <footer>Links open in a new tab. Pinned links are protected from composting.</footer>
+  </main>
+
+  <script>
+    "use strict";
+
+    const DAY = 24 * 60 * 60 * 1000;
+    const STORAGE_KEY = "tab-decay-standalone-v1";
+    const elements = {
+      linkList: document.getElementById("link-list"),
+      compostList: document.getElementById("compost-list"),
+      searchInput: document.getElementById("search-input"),
+      status: document.getElementById("status-message")
+    };
+
+    function emptyState() {
+      return { links: [], compost: [], paused: false, pausedAt: null };
+    }
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) return emptyState();
+      const parsed = JSON.parse(saved);
+      if (!parsed || !Array.isArray(parsed.links) || !Array.isArray(parsed.compost)) {
+        throw new Error("Saved data has an unexpected format.");
+      }
+      return {
+        links: parsed.links,
+        compost: parsed.compost,
+        paused: Boolean(parsed.paused),
+        pausedAt: Number.isFinite(parsed.pausedAt) ? parsed.pausedAt : null
+      };
+    }
+
+    let state;
+    try {
+      state = loadState();
+    } catch (error) {
+      state = emptyState();
+      elements.status.textContent = `Could not read saved links: ${error.message}`;
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showStatus(message) {
+      elements.status.textContent = message;
+    }
+
+    function makeId() {
+      return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    }
+
+    function ageOf(link, now = Date.now()) {
+      const effectiveNow = state.paused && state.pausedAt ? state.pausedAt : now;
+      return Math.max(0, effectiveNow - link.lastActiveAt);
+    }
+
+    function stageOf(age) {
+      if (age >= 3 * DAY) return 3;
+      if (age >= DAY) return 2;
+      return 1;
+    }
+
+    function ageLabel(age) {
+      const hours = Math.floor(age / (60 * 60 * 1000));
+      if (hours < 1) return "just watered";
+      if (hours < 24) return `${hours}h quiet`;
+      const days = Math.floor(hours / 24);
+      const remainingHours = hours % 24;
+      return remainingHours ? `${days}d ${remainingHours}h quiet` : `${days}d quiet`;
+    }
+
+    function makeButton(label, className, action) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = className;
+      button.textContent = label;
+      button.addEventListener("click", action);
+      return button;
+    }
+
+    function makeCard(link, archived = false) {
+      const card = document.createElement("article");
+      const age = ageOf(link);
+      const stage = stageOf(age);
+      card.className = `tab-item stage-${stage}`;
+
+      const topLine = document.createElement("div");
+      topLine.className = "item-topline";
+      const marker = document.createElement("span");
+      marker.className = "favicon-placeholder";
+      marker.textContent = "↗";
+      const title = document.createElement("span");
+      title.className = "item-title";
+      title.textContent = `${link.title}${link.pinned ? " · pinned" : ""}`;
+      title.title = link.title;
+      const ageText = document.createElement("span");
+      ageText.className = "item-age";
+      ageText.textContent = archived
+        ? `composted ${new Date(link.archivedAt).toLocaleDateString()}`
+        : state.paused ? "paused" : ageLabel(age);
+      topLine.append(marker, title, ageText);
+
+      const url = document.createElement("a");
+      url.className = "item-url";
+      url.href = link.url;
+      url.target = "_blank";
+      url.rel = "noopener noreferrer";
+      url.textContent = link.url;
+      url.addEventListener("click", () => {
+        if (!archived) {
+          link.lastActiveAt = Date.now();
+          try {
+            saveState();
+          } catch (error) {
+            showStatus(`Could not save link activity: ${error.message}`);
+          }
+        }
+      });
+
+      const progressTrack = document.createElement("div");
+      progressTrack.className = "progress-track";
+      progressTrack.setAttribute("role", "progressbar");
+      progressTrack.setAttribute("aria-label", "Time until compost");
+      progressTrack.setAttribute("aria-valuemin", "0");
+      progressTrack.setAttribute("aria-valuemax", "100");
+      const progress = document.createElement("div");
+      progress.className = `progress-fill stage-${stage}`;
+      const percentage = Math.min(100, (age / (7 * DAY)) * 100);
+      progress.style.width = `${percentage}%`;
+      progressTrack.setAttribute("aria-valuenow", String(Math.round(percentage)));
+      progressTrack.append(progress);
+
+      const actions = document.createElement("div");
+      actions.className = "item-actions";
+      if (archived) {
+        actions.append(
+          makeButton("Discard", "small-button danger", () => {
+            state.compost = state.compost.filter((item) => item.id !== link.id);
+            persistAndRender("Archived link discarded.");
+          }),
+          makeButton("Restore", "small-button", () => {
+            state.compost = state.compost.filter((item) => item.id !== link.id);
+            state.links.push({ ...link, lastActiveAt: Date.now(), archivedAt: undefined });
+            persistAndRender("Link restored to your garden.");
+          })
+        );
+      } else {
+        actions.append(
+          makeButton("Water", "small-button", () => {
+            link.lastActiveAt = Date.now();
+            persistAndRender("Link watered.");
+          }),
+          makeButton(link.pinned ? "Unpin" : "Pin", "small-button", () => {
+            link.pinned = !link.pinned;
+            persistAndRender(link.pinned ? "Link pinned." : "Link unpinned.");
+          }),
+          makeButton("Remove", "small-button danger", () => {
+            state.links = state.links.filter((item) => item.id !== link.id);
+            persistAndRender("Link removed.");
+          })
+        );
+      }
+
+      card.append(topLine, url, progressTrack, actions);
+      return card;
+    }
+
+    function renderLinks() {
+      elements.linkList.replaceChildren();
+      const sorted = [...state.links].sort((a, b) => ageOf(a) - ageOf(b));
+      if (!sorted.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "Your garden is empty. Add a link to get growing.";
+        elements.linkList.append(empty);
+        return;
+      }
+      for (const link of sorted) elements.linkList.append(makeCard(link));
+    }
+
+    function renderCompost() {
+      const query = elements.searchInput.value.trim().toLowerCase();
+      const matching = state.compost.filter((link) =>
+        `${link.title} ${link.url}`.toLowerCase().includes(query)
+      );
+      elements.compostList.replaceChildren();
+      if (!matching.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = query ? "No composted links match that search." : "Nothing composted yet.";
+        elements.compostList.append(empty);
+        return;
+      }
+      for (const link of matching) elements.compostList.append(makeCard(link, true));
+    }
+
+    function render() {
+      document.getElementById("open-count").textContent = String(state.links.length);
+      document.getElementById("compost-count").textContent = String(state.compost.length);
+      document.getElementById("nav-open-count").textContent = String(state.links.length);
+      document.getElementById("nav-compost-count").textContent = String(state.compost.length);
+      const pauseButton = document.getElementById("pause-button");
+      pauseButton.textContent = state.paused ? "▶" : "Ⅱ";
+      pauseButton.title = state.paused ? "Resume decay" : "Pause decay";
+      pauseButton.setAttribute("aria-label", pauseButton.title);
+      pauseButton.classList.toggle("paused", state.paused);
+      renderLinks();
+      renderCompost();
+    }
+
+    function persistAndRender(message) {
+      try {
+        saveState();
+        render();
+        showStatus(message);
+      } catch (error) {
+        showStatus(`Could not save changes: ${error.message}`);
+      }
+    }
+
+    function compostExpiredLinks() {
+      if (state.paused) return;
+      const now = Date.now();
+      const expired = state.links.filter((link) => !link.pinned && now - link.lastActiveAt >= 7 * DAY);
+      if (!expired.length) return;
+      const expiredIds = new Set(expired.map((link) => link.id));
+      state.links = state.links.filter((link) => !expiredIds.has(link.id));
+      state.compost = [
+        ...expired.map((link) => ({ ...link, archivedAt: now })),
+        ...state.compost
+      ];
+      persistAndRender(`${expired.length} ${expired.length === 1 ? "link was" : "links were"} composted.`);
+    }
+
+    document.getElementById("add-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const urlInput = document.getElementById("url-input");
+      const titleInput = document.getElementById("title-input");
+      let parsedUrl;
+      try {
+        parsedUrl = new URL(urlInput.value.trim());
+      } catch {
+        showStatus("Enter a valid http or https URL.");
+        return;
+      }
+      if (!["http:", "https:"].includes(parsedUrl.protocol)) {
+        showStatus("Only http and https links can be added.");
+        return;
+      }
+      const title = titleInput.value.trim() || parsedUrl.hostname;
+      state.links.unshift({
+        id: makeId(),
+        title,
+        url: parsedUrl.href,
+        createdAt: Date.now(),
+        lastActiveAt: Date.now(),
+        pinned: false
+      });
+      persistAndRender("Link added to your garden.");
+      urlInput.value = "";
+      titleInput.value = "";
+      urlInput.focus();
+    });
+
+    document.getElementById("water-all").addEventListener("click", () => {
+      const now = Date.now();
+      for (const link of state.links) link.lastActiveAt = now;
+      persistAndRender("All links watered.");
+    });
+
+    document.getElementById("pause-button").addEventListener("click", () => {
+      const now = Date.now();
+      if (state.paused) {
+        const duration = Math.max(0, now - (state.pausedAt || now));
+        for (const link of state.links) link.lastActiveAt += duration;
+        state.paused = false;
+        state.pausedAt = null;
+        persistAndRender("Decay resumed.");
+      } else {
+        state.paused = true;
+        state.pausedAt = now;
+        persistAndRender("Decay paused.");
+      }
+    });
+
+    document.querySelectorAll(".nav-button").forEach((button) => {
+      button.addEventListener("click", () => {
+        const view = button.dataset.view;
+        document.getElementById("open-view").hidden = view !== "open";
+        document.getElementById("compost-view").hidden = view !== "compost";
+        document.querySelectorAll(".nav-button").forEach((item) => {
+          item.classList.toggle("active", item === button);
+        });
+      });
+    });
+
+    elements.searchInput.addEventListener("input", renderCompost);
+
+    document.getElementById("export-button").addEventListener("click", () => {
+      const rows = state.compost.flatMap((link) => [
+        `- [${link.title.replace(/[[\]]/g, "\\$&")}](${link.url.replace(/[()]/g, "\\$&")})`,
+        `  - Composted: ${new Date(link.archivedAt).toISOString()}`
+      ]);
+      const markdown = `# Tab Decay Compost Bin\n\n${rows.join("\n")}\n`;
+      const downloadUrl = URL.createObjectURL(new Blob([markdown], { type: "text/markdown" }));
+      const anchor = document.createElement("a");
+      anchor.href = downloadUrl;
+      anchor.download = "tab-decay-compost.md";
+      anchor.click();
+      setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+    });
+
+    render();
+    compostExpiredLinks();
+    setInterval(() => {
+      compostExpiredLinks();
+      render();
+    }, 60 * 1000);
+  </script>
+</body>
+</html>

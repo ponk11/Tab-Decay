@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tab Decay</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main class="app">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">YOUR LITTLE INTERNET GARDEN</p>
+          <h1>Tab Decay <span aria-hidden="true">✳</span></h1>
+        </div>
+        <button id="pause-button" class="icon-button" type="button" aria-label="Pause decay" title="Pause decay">Ⅱ</button>
+      </header>
+
+      <section class="summary" aria-label="Tab overview">
+        <div><strong id="open-count">—</strong><span>open tabs</span></div>
+        <div><strong id="compost-count">—</strong><span>composted</span></div>
+      </section>
+
+      <nav class="tabs-nav" aria-label="Views">
+        <button class="nav-button active" data-view="open" type="button">Growing <span id="nav-open-count">0</span></button>
+        <button class="nav-button" data-view="compost" type="button">Compost Bin <span id="nav-compost-count">0</span></button>
+      </nav>
+
+      <section id="open-view" class="view">
+        <div class="section-heading">
+          <div>
+            <h2>Open tabs</h2>
+            <p>Quiet tabs gather a little patina.</p>
+          </div>
+          <button id="water-button" class="water-button" type="button">↟ Water all</button>
+        </div>
+        <div id="tab-list" class="item-list" aria-live="polite"></div>
+      </section>
+
+      <section id="compost-view" class="view" hidden>
+        <div class="section-heading">
+          <div>
+            <h2>Compost Bin</h2>
+            <p>Good reads never really disappear.</p>
+          </div>
+          <button id="export-button" class="text-button" type="button">Export .md</button>
+        </div>
+        <label class="search-wrap">
+          <span aria-hidden="true">⌕</span>
+          <input id="search-input" type="search" placeholder="Search title or URL" autocomplete="off">
+        </label>
+        <div id="compost-list" class="item-list" aria-live="polite"></div>
+      </section>
+
+      <p id="status-message" class="status-message" role="status"></p>
+      <footer>Tabs compost after 7 quiet days. Pinned tabs are protected.</footer>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>
